@@ -35,26 +35,31 @@
         {
           "id": "attackMemory.timeline",
           "name": "Timeline",
+          "type": "webview",
           "icon": "resources/timeline.svg"
         },
         {
           "id": "attackMemory.investigationCanvas",
           "name": "Investigation Canvas",
+          "type": "webview",
           "icon": "resources/investigation-canvas.svg"
         },
         {
           "id": "attackMemory.attackGraph",
           "name": "Attack Graph",
+          "type": "webview",
           "icon": "resources/attack-graph.svg"
         },
         {
           "id": "attackMemory.engagementDashboard",
           "name": "Engagement Dashboard",
+          "type": "webview",
           "icon": "resources/engagement-dashboard.svg"
         },
         {
           "id": "attackMemory.kanbanBoard",
           "name": "Kanban Board",
+          "type": "webview",
           "icon": "resources/kanban-board.svg"
         }
       ]
