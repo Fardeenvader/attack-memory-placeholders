@@ -1,0 +1,85 @@
+{
+  "name": "attack-memory-placeholders",
+  "displayName": "Attack Memory Placeholders",
+  "publisher": "attackmemory",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.109.0"
+  },
+  "categories": ["Other"],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onView:attackMemory.timeline",
+    "onView:attackMemory.investigationCanvas",
+    "onView:attackMemory.attackGraph",
+    "onView:attackMemory.engagementDashboard",
+    "onView:attackMemory.kanbanBoard",
+    "onCommand:attackMemory.showTimeline",
+    "onCommand:attackMemory.showInvestigationCanvas",
+    "onCommand:attackMemory.showAttackGraph",
+    "onCommand:attackMemory.showEngagementDashboard",
+    "onCommand:attackMemory.showKanbanBoard"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "attackMemory",
+          "title": "Attack Memory",
+          "icon": "resources/attack-memory.svg"
+        }
+      ]
+    },
+    "views": {
+      "attackMemory": [
+        {
+          "id": "attackMemory.timeline",
+          "name": "Timeline",
+          "icon": "resources/timeline.svg"
+        },
+        {
+          "id": "attackMemory.investigationCanvas",
+          "name": "Investigation Canvas",
+          "icon": "resources/investigation-canvas.svg"
+        },
+        {
+          "id": "attackMemory.attackGraph",
+          "name": "Attack Graph",
+          "icon": "resources/attack-graph.svg"
+        },
+        {
+          "id": "attackMemory.engagementDashboard",
+          "name": "Engagement Dashboard",
+          "icon": "resources/engagement-dashboard.svg"
+        },
+        {
+          "id": "attackMemory.kanbanBoard",
+          "name": "Kanban Board",
+          "icon": "resources/kanban-board.svg"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "attackMemory.showTimeline",
+        "title": "Attack Memory: Show Timeline"
+      },
+      {
+        "command": "attackMemory.showInvestigationCanvas",
+        "title": "Attack Memory: Show Investigation Canvas"
+      },
+      {
+        "command": "attackMemory.showAttackGraph",
+        "title": "Attack Memory: Show Attack Graph"
+      },
+      {
+        "command": "attackMemory.showEngagementDashboard",
+        "title": "Attack Memory: Show Engagement Dashboard"
+      },
+      {
+        "command": "attackMemory.showKanbanBoard",
+        "title": "Attack Memory: Show Kanban Board"
+      }
+    ]
+  }
+}
