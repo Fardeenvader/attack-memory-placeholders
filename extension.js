@@ -3,14 +3,19 @@ const vscode = require('vscode');
 function activate(context) {
   const views = [
     { id: 'attackMemory.timeline', title: 'Timeline' },
-    { id: 'attackMemory.investigationCanvas', title: 'Investigation Canvas' },
+    { id: 'attackMemory.investigationCanvas', title: 'Investigation Canvas', webview: true },
     { id: 'attackMemory.attackGraph', title: 'Attack Graph' },
     { id: 'attackMemory.engagementDashboard', title: 'Engagement Dashboard' },
     { id: 'attackMemory.kanbanBoard', title: 'Kanban Board' },
   ];
 
   for (const view of views) {
-    const provider = new SimpleWebviewViewProvider(view.id, view.title);
+    let provider;
+    if (view.webview) {
+      provider = new WebViewProvider(view.id, view.title);
+    } else {
+      provider = new SimpleWebviewViewProvider(view.id, view.title);
+    }
     context.subscriptions.push(
       vscode.window.registerWebviewViewProvider(view.id, provider, {
         webviewOptions: { retainContextWhenHidden: true }
@@ -30,8 +35,129 @@ function activate(context) {
     try {
       await vscode.commands.executeCommand('views.openView', id, true);
     } catch (e) {
-      // no-op: placeholder, no background processes
+      // no-op
     }
+  }
+}
+
+class WebViewProvider {
+  constructor(viewId, title) {
+    this.viewId = viewId;
+    this.title = title;
+    this.webviewView = null;
+  }
+
+  resolveWebviewView(webviewView) {
+    this.webviewView = webviewView;
+    webviewView.title = this.title;
+    webviewView.webview.options = {
+      enableScripts: true,
+      localResourceRoots: []
+    };
+    webviewView.webview.html = this.getWebViewHtml();
+    webviewView.webview.onDidReceiveMessage(message => {
+      this.handleWebviewMessage(message);
+    });
+  }
+
+  handleWebviewMessage(message) {
+    switch (message.command) {
+      case 'log':
+        console.log('[Investigation Canvas]', message.text);
+        break;
+      case 'ready':
+        console.log('[Investigation Canvas] WebView ready');
+        break;
+    }
+  }
+
+  postMessage(message) {
+    if (this.webviewView) {
+      this.webviewView.webview.postMessage(message);
+    }
+  }
+
+  getWebViewHtml() {
+    return `<!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+          font: 13px/1.4 -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
+          color: #c9d1d9;
+          background: #0e1116;
+          padding: 16px;
+        }
+        .container {
+          max-width: 100%;
+          height: 100vh;
+          display: flex;
+          flex-direction: column;
+        }
+        h2 {
+          margin-bottom: 12px;
+          font-size: 14px;
+          font-weight: 600;
+          color: #c9d1d9;
+        }
+        .canvas {
+          flex: 1;
+          border: 1px solid #30363d;
+          border-radius: 6px;
+          background: #161b22;
+          padding: 12px;
+          overflow: auto;
+        }
+        .placeholder {
+          opacity: 0.7;
+          font-size: 12px;
+        }
+        button {
+          margin-top: 8px;
+          padding: 6px 12px;
+          background: #238636;
+          border: 1px solid #2ea043;
+          color: #c9d1d9;
+          border-radius: 4px;
+          cursor: pointer;
+          font-size: 12px;
+        }
+        button:hover {
+          background: #2ea043;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <h2>Investigation Canvas</h2>
+        <div class="canvas">
+          <div class="placeholder">
+            <p>WebView foundation loaded.</p>
+            <p>Message passing skeleton ready.</p>
+            <button id="testBtn">Test Message</button>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        const vscode = acquireVsCodeApi();
+        vscode.postMessage({ command: 'ready' });
+        document.getElementById('testBtn').addEventListener('click', () => {
+          vscode.postMessage({ 
+            command: 'log', 
+            text: 'Test message from Investigation Canvas' 
+          });
+        });
+        window.addEventListener('message', event => {
+          const message = event.data;
+          console.log('Message received:', message);
+        });
+      </script>
+    </body>
+    </html>`;
   }
 }
 
